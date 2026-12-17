@@ -1,4 +1,5 @@
 python-telegram-bot==21.*
 yt-dlp
 neonpay
+aiofiles
 python-dotenv
