@@ -85,7 +85,7 @@ async def audio_cmd(u, c):
 def main():
     global neonpay
     app = Application.builder().token(BOT_TOKEN).build()
-    neonpay = setup_payments(app.bot)
+    neonpay = create_neonpay(bot=app.bot, application=app)
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("plans", plans))
     app.add_handler(CommandHandler("buy", buy))
