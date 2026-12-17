@@ -1,0 +1,13 @@
+app:
+  name: yt-bot
+services:
+  - name: bot
+    type: web
+    docker:
+      image: your-registry/yt-bot:latest
+    ports:
+      - port: 8000
+        protocol: http
+    env:
+      - key: BOT_TOKEN
+        value: ""
