@@ -32,8 +32,10 @@ def get_plan(user_id: int) -> str:
         return u.get("plan", "free")
     return "free"
 
-def setup_payments(bot_instance):
-    neonpay = create_neonpay(bot_instance)
+def setup_payments(application):
+    # ✅ Correct: python-telegram-bot adapter requires bot and application
+    neonpay = create_neonpay(bot=application.bot, application=application)
+
     d = load_data()
     for pid, p in d["plans"].items():
         stage = PaymentStage(
@@ -43,15 +45,16 @@ def setup_payments(bot_instance):
             payload={"plan": pid}
         )
         neonpay.create_payment_stage(pid, stage)
-    # Lifetime
+
     neonpay.create_payment_stage("lifetime", PaymentStage(
-        title="Lifetime Premium", description="One-time payment,永久", price=500,
+        title="Lifetime Premium", description="One-time payment, permanent", price=500,
         payload={"plan": "lifetime"}
     ))
 
     @neonpay.on_payment
     async def on_pay(result):
-        if result.status != PaymentStatus.COMPLETED: return
+        if result.status != PaymentStatus.COMPLETED:
+            return
         d = load_data()
         uid = str(result.user_id)
         plan = result.metadata.get("plan", "basic")
@@ -62,6 +65,8 @@ def setup_payments(bot_instance):
             d["users"][uid] = {"plan": plan,
                 "expires": (datetime.now() + timedelta(days=days)).isoformat()}
         save_data(d)
-        await bot_instance.send_message(result.user_id, f"✅ {plan} premium activated!")
+        await application.bot.send_message(
+            result.user_id, f"✅ {plan} premium activated!"
+        )
 
     return neonpay
